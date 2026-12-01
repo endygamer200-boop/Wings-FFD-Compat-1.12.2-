@@ -11,17 +11,24 @@ jobs:
         with:
           distribution: temurin
           java-version: 8
+      - name: Descomprimir el zip del repo
+        run: |
+          unzip -q -o wings-ffd-compat.zip -d proyecto
+          find proyecto -name build.gradle
       - name: Instalar Gradle 4.9
         run: |
           wget -q https://services.gradle.org/distributions/gradle-4.9-bin.zip
           unzip -q gradle-4.9-bin.zip
           echo "$PWD/gradle-4.9/bin" >> $GITHUB_PATH
       - name: Build
-        run: gradle build --no-daemon --stacktrace
-      - name: Listar jars
-        run: ls -la build/libs
+        run: |
+          DIR=$(dirname "$(find proyecto -name build.gradle | head -1)")
+          cd "$DIR"
+          gradle build --no-daemon --stacktrace
+          mkdir -p $GITHUB_WORKSPACE/salida
+          cp build/libs/*.jar $GITHUB_WORKSPACE/salida/
       - uses: actions/upload-artifact@v4
         with:
           name: wings-ffd-compat
-          path: build/libs/*.jar
+          path: salida/*.jar
           if-no-files-found: error
